@@ -54,6 +54,12 @@ function handleInput() {
     }
 
     //work in progress...
+    // the is when the timer has finished and a new request can be sent to server, waits 300ms before checking
+    timer = window.setTimeout(() => {
+        checkURL();
+        timer = null;
+    }, 300);
+
 }
 
 function mockServerCheck(url: string): Promise<{exists: boolean, type: string}> {
