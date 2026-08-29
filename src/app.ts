@@ -1,4 +1,3 @@
-
 // type definition of server response
 interface ServerResponse {
     exists: boolean;
@@ -6,7 +5,7 @@ interface ServerResponse {
     url: string;
 }
 
-type ValidationState = 'idle' | 'valid' | 'invalid';//idle means nothing happeing yet
+//type ValidationState = 'idle' | 'valid' | 'invalid';//idle means nothing happeing yet
 
 const urlInput = document.getElementById('urlInput') as HTMLInputElement;
 const message = document.getElementById('message') as HTMLParagraphElement;
@@ -30,7 +29,6 @@ function isValidUrl(url: string): boolean {
 let timer: number | null = null;
 
 
-
 function handleInput() {
     const url = urlInput.value;
 
@@ -43,15 +41,19 @@ function handleInput() {
     //  input empty, just show a message
     if (url.length === 0) {
         message.textContent = 'Enter a URL to check';
+        message.className = '';
         return;
     }
 
     // Check if URL format is valid (synchronous check)
     if (!isValidUrl(url)) {
-        message.textContent = '⚠️ Invalid URL format...';
+        message.textContent = 'Invalid URL format...';
         message.className = 'error';
         return;
     }
+
+    message.textContent = '⏳ Waiting...';
+    message.className = 'loading';
 
     //work in progress...
     // the is when the timer has finished and a new request can be sent to server, waits 300ms before checking
@@ -72,29 +74,41 @@ function mockServerCheck(url: string): Promise<ServerResponse> {
 
             const type = url.endsWith('/') ? 'folder' : 'file';
 
-            resolve({ exists, type, url: url});
+            resolve({exists, type, url: url});
         }, 500); //simulatign network latency making the server feel real instead of instant
     });
 }
 
 
 async function checkURL() {
+    console.log('🔘 Button clicked! checkURL() is running!');
     const url = urlInput.value.trim();
+    console.log('📝 URL:', url);
 
-    // Show loading
-    message.textContent = '⏳ Checking...';
-
-    // Wait for mock server
-    const result = await mockServerCheck(url);
-    if (result.exists) {
-        message.textContent = `${result.type} found at ${result.url}`;
+    if (!isValidUrl(url)) {
+        message.textContent = 'Invalid URL format';
+        message.className = 'error';
+        return;
     }
 
-    // Show result
-    if (result.exists) {
-        message.textContent = `${result.type} found!`;
-    } else {
-        message.textContent = ' Not found';
+    // Show loading
+    message.textContent = 'Checking...';
+    message.className = 'loading';
+
+    // Wait for mock server
+    try {
+        const result = await mockServerCheck(url);
+        if (result.exists) {
+            message.textContent = `${result.type} found at ${result.url}`;
+            message.className = 'success';
+        } else {
+            message.textContent = `URL not found: ${result.url}`;
+            message.className = 'error';
+        }
+    } catch (error) {
+        message.textContent = 'Something went wrong';
+        message.className = 'error';
+        console.error('Error:', error);
     }
 }
 
