@@ -105,3 +105,6 @@ checkButton.addEventListener('click', () => {
     }
     checkURL();
 });
+
+message.textContent = 'Enter a URL to check';
+message.className = '';
