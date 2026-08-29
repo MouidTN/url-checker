@@ -24,3 +24,67 @@ function isValidUrl(url: string): boolean {
     //we could have checked more: existing host name, valid port, checking for invalid characters
     //but i will keep it simple for this task
 }
+
+// This stores the timer
+// I set it to null at first because there's no timer running
+let timer: number | null = null;
+
+
+
+function handleInput() {
+    const url = urlInput.value;
+
+    // This is what prevents multiple requests! timer still has time
+    if (timer !== null) {
+        clearTimeout(timer);//built in method
+        timer = null;
+    }
+
+    //  input empty, just show a message
+    if (url.length === 0) {
+        message.textContent = 'Enter a URL to check';
+        return;
+    }
+
+    // Check if URL format is valid (synchronous check)
+    if (!isValidUrl(url)) {
+        message.textContent = '⚠️ Invalid URL format...';
+        message.className = 'error';
+        return;
+    }
+
+    //work in progress...
+}
+
+function mockServerCheck(url: string): Promise<{exists: boolean, type: string}> {
+    return new Promise((resolve) => {
+        // Just wait a bit, then return a random result
+        setTimeout(() => {
+            // 50/50 chance it exists
+            const exists = Math.random() > 0.5;
+
+
+            const type = url.endsWith('/') ? 'folder' : 'file';
+
+            resolve({ exists, type });
+        }, 500); //simulatign network latency making the server feel real instead of instant
+    });
+}
+
+
+async function checkURL() {
+    const url = urlInput.value.trim();
+
+    // Show loading
+    message.textContent = '⏳ Checking...';
+
+    // Wait for mock server
+    const result = await mockServerCheck(url);
+
+    // Show result
+    if (result.exists) {
+        message.textContent = `${result.type} found!`;
+    } else {
+        message.textContent = ' Not found';
+    }
+}
