@@ -94,3 +94,14 @@ async function checkURL() {
         message.textContent = ' Not found';
     }
 }
+
+
+urlInput.addEventListener('input', handleInput);
+
+checkButton.addEventListener('click', () => {
+    if (timer) {
+        clearTimeout(timer);
+        timer = null;
+    }
+    checkURL();
+});
