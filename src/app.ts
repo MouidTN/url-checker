@@ -62,7 +62,7 @@ function handleInput() {
 
 }
 
-function mockServerCheck(url: string): Promise<{exists: boolean, type: string}> {
+function mockServerCheck(url: string): Promise<ServerResponse> {
     return new Promise((resolve) => {
         // Just wait a bit, then return a random result
         setTimeout(() => {
@@ -72,7 +72,7 @@ function mockServerCheck(url: string): Promise<{exists: boolean, type: string}> 
 
             const type = url.endsWith('/') ? 'folder' : 'file';
 
-            resolve({ exists, type });
+            resolve({ exists, type, url: url});
         }, 500); //simulatign network latency making the server feel real instead of instant
     });
 }
@@ -86,6 +86,9 @@ async function checkURL() {
 
     // Wait for mock server
     const result = await mockServerCheck(url);
+    if (result.exists) {
+        message.textContent = `${result.type} found at ${result.url}`;
+    }
 
     // Show result
     if (result.exists) {
