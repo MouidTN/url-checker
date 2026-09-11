@@ -79,6 +79,7 @@ function mockServerCheck(url: string): Promise<ServerResponse> {
     });
 }
 
+let latestRequestId = 0;
 
 async function checkURL() {
     console.log('🔘 Button clicked! checkURL() is running!');
@@ -91,6 +92,8 @@ async function checkURL() {
         return;
     }
 
+    const requestId = ++latestRequestId;
+
     // Show loading
     message.textContent = 'Checking...';
     message.className = 'loading';
@@ -98,6 +101,11 @@ async function checkURL() {
     // Wait for mock server
     try {
         const result = await mockServerCheck(url);
+
+        if (requestId !== latestRequestId) {
+            console.log('Ignoring stale response for:', url);
+            return;
+        }
         if (result.exists) {
             message.textContent = `${result.type} found at ${result.url}`;
             message.className = 'success';
